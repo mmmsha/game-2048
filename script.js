@@ -55,6 +55,79 @@ function addRandomTiles(count) {
     }
 }
 
+function mergeLine(line) {
+    line = line.filter(value => value !== 0);
+    let points = 0;
+    let merged = true;
+
+    while (merged) {
+        merged = false;
+        const result = [];
+
+        for (let i = 0; i < line.length; i++) {
+            if (line[i] === line[i + 1]) {
+                const value = line[i] * 2;
+                result.push(value);
+                points += value;
+                merged = true;
+                i++;
+            } else {
+                result.push(line[i]);
+            }
+        }
+
+        line = result;
+    }
+
+    while (line.length < size) {
+        line.push(0);
+    }
+
+    return { line, points };
+}
+
+function move(direction) {
+    let changed = false;
+    let points = 0;
+
+    for (let i = 0; i < size; i++) {
+        const line = [];
+
+        for (let j = 0; j < size; j++) {
+            if (direction === "left") {
+                line.push(grid[i][j]);
+            } else if (direction === "right") {
+                line.push(grid[i][size - 1 - j]);
+            } else if (direction === "up") {
+                line.push(grid[j][i]);
+            } else if (direction === "down") {
+                line.push(grid[size - 1 - j][i]);
+            }
+        }
+
+        const result = mergeLine(line);
+        points += result.points;
+
+        for (let j = 0; j < size; j++) {
+            if (line[j] !== result.line[j]) {
+                changed = true;
+            }
+
+            if (direction === "left") {
+                grid[i][j] = result.line[j];
+            } else if (direction === "right") {
+                grid[i][size - 1 - j] = result.line[j];
+            } else if (direction === "up") {
+                grid[j][i] = result.line[j];
+            } else if (direction === "down") {
+                grid[size - 1 - j][i] = result.line[j];
+            }
+        }
+    }
+
+    return { changed, points };
+}
+
 createGrid();
 addRandomTiles(Math.floor(Math.random() * 3) + 1);
 renderGrid();
