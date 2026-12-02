@@ -144,6 +144,30 @@ function makeMove(direction) {
     }
 }
 
+document.addEventListener("keydown", function (event) {
+    if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        makeMove("left");
+    } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        makeMove("right");
+    } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        makeMove("up");
+    } else if (event.key === "ArrowDown") {
+        event.preventDefault();
+        makeMove("down");
+    }
+});
+
+const controlButtons = document.querySelectorAll(".controls button");
+
+for (let button of controlButtons) {
+    button.addEventListener("click", function () {
+        makeMove(button.dataset.direction);
+    });
+}
+
 createGrid();
 addRandomTiles(Math.floor(Math.random() * 3) + 1);
 renderGrid();
