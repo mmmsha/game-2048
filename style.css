@@ -63,8 +63,8 @@ button:hover {
 
 .board {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    grid-template-rows: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
     gap: 10px;
     width: 100%;
     aspect-ratio: 1;
@@ -130,7 +130,7 @@ th {
     color: white;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 600px), (pointer: coarse) {
     main {
         width: 100%;
         max-width: 420px;
@@ -319,4 +319,15 @@ button:disabled {
     100% {
         transform: scale(1);
     }
+}
+
+#game-over,
+#leaderboard {
+    max-height: 90vh;
+    overflow-y: auto;
+    z-index: 2;
+}
+
+td {
+    overflow-wrap: anywhere;
 }
