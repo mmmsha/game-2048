@@ -7,6 +7,7 @@ let gameOver = false;
 let previousGrid = null;
 let previousScore = 0;
 let recordSaved = false;
+let animating = false;
 
 function createGrid() {
     grid = [];
@@ -20,7 +21,7 @@ function createGrid() {
     }
 }
 
-function renderGrid() {
+function renderGrid(mergedCells = []) {
     board.innerHTML = "";
 
     for (let i = 0; i < size; i++) {
@@ -31,6 +32,10 @@ function renderGrid() {
             if (grid[i][j] !== 0) {
                 tile.textContent = grid[i][j];
                 tile.className += " tile-" + grid[i][j];
+
+                if (mergedCells.includes(i * size + j)) {
+                    tile.className += " tile-merged";
+                }
             }
 
             board.appendChild(tile);
@@ -62,7 +67,11 @@ function addRandomTiles(count) {
 }
 
 function mergeLine(line) {
-    line = line.filter(value => value !== 0);
+    let groups = line.map((value, index) => ({
+        value: value,
+        indexes: [index]
+    })).filter(tile => tile.value !== 0);
+
     let points = 0;
     let merged = true;
 
@@ -70,45 +79,71 @@ function mergeLine(line) {
         merged = false;
         const result = [];
 
-        for (let i = 0; i < line.length; i++) {
-            if (line[i] === line[i + 1]) {
-                const value = line[i] * 2;
-                result.push(value);
+        for (let i = 0; i < groups.length; i++) {
+            if (i + 1 < groups.length &&
+                groups[i].value === groups[i + 1].value) {
+
+                const value = groups[i].value * 2;
+
+                result.push({
+                    value: value,
+                    indexes: groups[i].indexes.concat(groups[i + 1].indexes)
+                });
+
                 points += value;
                 merged = true;
                 i++;
             } else {
-                result.push(line[i]);
+                result.push(groups[i]);
             }
         }
 
-        line = result;
+        groups = result;
     }
 
-    while (line.length < size) {
-        line.push(0);
+    const values = groups.map(tile => tile.value);
+
+    while (values.length < size) {
+        values.push(0);
     }
 
-    return { line, points };
+    return {
+        line: values,
+        points: points,
+        groups: groups
+    };
 }
 
 function move(direction) {
     let changed = false;
     let points = 0;
+    const movements = [];
+    const mergedCells = [];
 
     for (let i = 0; i < size; i++) {
         const line = [];
+        const positions = [];
 
         for (let j = 0; j < size; j++) {
+            let row;
+            let col;
+
             if (direction === "left") {
-                line.push(grid[i][j]);
+                row = i;
+                col = j;
             } else if (direction === "right") {
-                line.push(grid[i][size - 1 - j]);
+                row = i;
+                col = size - 1 - j;
             } else if (direction === "up") {
-                line.push(grid[j][i]);
+                row = j;
+                col = i;
             } else if (direction === "down") {
-                line.push(grid[size - 1 - j][i]);
+                row = size - 1 - j;
+                col = i;
             }
+
+            line.push(grid[row][col]);
+            positions.push({ row: row, col: col });
         }
 
         const result = mergeLine(line);
@@ -119,19 +154,68 @@ function move(direction) {
                 changed = true;
             }
 
-            if (direction === "left") {
-                grid[i][j] = result.line[j];
-            } else if (direction === "right") {
-                grid[i][size - 1 - j] = result.line[j];
-            } else if (direction === "up") {
-                grid[j][i] = result.line[j];
-            } else if (direction === "down") {
-                grid[size - 1 - j][i] = result.line[j];
+            const position = positions[j];
+            grid[position.row][position.col] = result.line[j];
+        }
+
+        for (let j = 0; j < result.groups.length; j++) {
+            const group = result.groups[j];
+            const target = positions[j];
+            const to = target.row * size + target.col;
+
+            for (let index of group.indexes) {
+                const source = positions[index];
+                const from = source.row * size + source.col;
+
+                movements.push({ from: from, to: to });
+            }
+
+            if (group.indexes.length > 1) {
+                mergedCells.push(to);
             }
         }
     }
 
-    return { changed, points };
+    return {
+        changed: changed,
+        points: points,
+        movements: movements,
+        mergedCells: mergedCells
+    };
+}
+
+function animateMove(movements) {
+    const cells = Array.from(board.children);
+
+    for (let movement of movements) {
+        const source = cells[movement.from];
+        const target = cells[movement.to];
+        const tile = source.cloneNode(true);
+
+        tile.className += " tile-moving";
+
+        tile.style.left = source.offsetLeft + "px";
+        tile.style.top = source.offsetTop + "px";
+        tile.style.width = source.offsetWidth + "px";
+        tile.style.height = source.offsetHeight + "px";
+
+        tile.style.setProperty(
+            "--move-x",
+            target.offsetLeft - source.offsetLeft + "px"
+        );
+
+        tile.style.setProperty(
+            "--move-y",
+            target.offsetTop - source.offsetTop + "px"
+        );
+
+        board.appendChild(tile);
+    }
+
+    for (let cell of cells) {
+        cell.className = "tile";
+        cell.textContent = "";
+    }
 }
 
 function updateScore() {
@@ -179,6 +263,10 @@ function loadGame() {
 }
 
 function startGame() {
+    if (animating) {
+        return;
+    }
+
     score = 0;
     gameOver = false;
     recordSaved = false;
@@ -235,7 +323,7 @@ function endGame() {
 }
 
 function makeMove(direction) {
-    if (gameOver) {
+    if (gameOver || animating || !document.getElementById("leaderboard").hidden) {
         return;
     }
 
@@ -243,27 +331,39 @@ function makeMove(direction) {
     const result = move(direction);
 
     if (result.changed) {
+        animating = true;
         previousGrid = oldGrid;
         previousScore = score;
 
         score += result.points;
         addRandomTiles(Math.floor(Math.random() * 2) + 1);
 
-        document.getElementById("undo").disabled = false;
+        gameOver = checkGameOver();
+        saveGame();
 
-        updateScore();
-        renderGrid();
-    }
+        animateMove(result.movements);
 
-    if (checkGameOver()) {
+        setTimeout(function () {
+            updateScore();
+            renderGrid(result.mergedCells);
+
+            document.getElementById("undo").disabled = false;
+
+            animating = false;
+
+            if (gameOver) {
+                endGame();
+            }
+        }, 170);
+    } else if (checkGameOver()) {
         endGame();
+        saveGame();
     }
-
-    saveGame();
 }
 
 function undoMove() {
-    if (gameOver || previousGrid === null || !document.getElementById("leaderboard").hidden) {
+    if (gameOver || animating || previousGrid === null ||
+        !document.getElementById("leaderboard").hidden) {
         return;
     }
 
@@ -324,6 +424,10 @@ function saveRecord(event) {
 }
 
 function showLeaderboard() {
+    if (animating) {
+        return;
+    }
+
     const records = getRecords();
     const tbody = document.getElementById("records");
 
