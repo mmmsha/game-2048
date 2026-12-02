@@ -129,3 +129,46 @@ th {
     background-color: #bbada0;
     color: white;
 }
+
+@media (max-width: 600px) {
+    main {
+        width: 100%;
+        max-width: 420px;
+        margin: 20px auto;
+        padding: 0 15px;
+    }
+
+    h1 {
+        font-size: 48px;
+    }
+
+    .score {
+        font-size: 16px;
+        padding: 12px;
+    }
+
+    .actions button {
+        font-size: 12px;
+        padding: 10px 5px;
+    }
+
+    .board {
+        gap: 6px;
+        padding: 6px;
+    }
+
+    .controls {
+        display: flex;
+    }
+
+    #game-over,
+    #leaderboard {
+        width: 90%;
+        max-width: 400px;
+    }
+
+    th,
+    td {
+        padding: 6px;
+    }
+}
