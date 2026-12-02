@@ -136,6 +136,44 @@ function updateScore() {
     document.getElementById("score").textContent = score;
 }
 
+function saveGame() {
+    const state = {
+        grid: grid,
+        score: score,
+        previousGrid: previousGrid,
+        previousScore: previousScore,
+        gameOver: gameOver
+    };
+
+    localStorage.setItem("game2048", JSON.stringify(state));
+}
+
+function loadGame() {
+    const savedGame = localStorage.getItem("game2048");
+
+    if (savedGame === null) {
+        startGame();
+        return;
+    }
+
+    const state = JSON.parse(savedGame);
+
+    grid = state.grid;
+    score = state.score;
+    previousGrid = state.previousGrid;
+    previousScore = state.previousScore;
+    gameOver = state.gameOver;
+
+    updateScore();
+    renderGrid();
+
+    document.getElementById("undo").disabled = previousGrid === null;
+
+    if (gameOver) {
+        endGame();
+    }
+}
+
 function startGame() {
     score = 0;
     gameOver = false;
@@ -156,6 +194,7 @@ function startGame() {
 
     updateScore();
     renderGrid();
+    saveGame();
 }
 
 function checkGameOver() {
@@ -209,6 +248,8 @@ function makeMove(direction) {
     if (checkGameOver()) {
         endGame();
     }
+
+    saveGame();
 }
 
 function undoMove() {
@@ -226,6 +267,7 @@ function undoMove() {
 
     updateScore();
     renderGrid();
+    saveGame();
 }
 
 document.addEventListener("keydown", function (event) {
@@ -256,4 +298,4 @@ document.getElementById("restart").addEventListener("click", startGame);
 document.getElementById("play-again").addEventListener("click", startGame);
 document.getElementById("undo").addEventListener("click", undoMove);
 
-startGame();
+loadGame();
