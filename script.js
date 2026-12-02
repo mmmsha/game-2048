@@ -6,6 +6,7 @@ let score = 0;
 let gameOver = false;
 let previousGrid = null;
 let previousScore = 0;
+let recordSaved = false;
 
 function createGrid() {
     grid = [];
@@ -142,7 +143,8 @@ function saveGame() {
         score: score,
         previousGrid: previousGrid,
         previousScore: previousScore,
-        gameOver: gameOver
+        gameOver: gameOver,
+        recordSaved: recordSaved
     };
 
     localStorage.setItem("game2048", JSON.stringify(state));
@@ -163,6 +165,7 @@ function loadGame() {
     previousGrid = state.previousGrid;
     previousScore = state.previousScore;
     gameOver = state.gameOver;
+    recordSaved = state.recordSaved || false;
 
     updateScore();
     renderGrid();
@@ -177,6 +180,7 @@ function loadGame() {
 function startGame() {
     score = 0;
     gameOver = false;
+    recordSaved = false;
     previousGrid = null;
     previousScore = 0;
 
@@ -222,6 +226,11 @@ function endGame() {
     document.getElementById("game-over").hidden = false;
     document.getElementById("controls").hidden = true;
     document.getElementById("undo").disabled = true;
+
+    if (recordSaved) {
+        document.getElementById("record-form").hidden = true;
+        document.getElementById("message").textContent = "ваш рекорд сохранен";
+    }
 }
 
 function makeMove(direction) {
@@ -253,7 +262,7 @@ function makeMove(direction) {
 }
 
 function undoMove() {
-    if (gameOver || previousGrid === null) {
+    if (gameOver || previousGrid === null || !document.getElementById("leaderboard").hidden) {
         return;
     }
 
@@ -270,7 +279,87 @@ function undoMove() {
     saveGame();
 }
 
+function getRecords() {
+    const records = localStorage.getItem("records2048");
+
+    if (records === null) {
+        return [];
+    }
+
+    return JSON.parse(records);
+}
+
+function saveRecord(event) {
+    event.preventDefault();
+
+    if (!gameOver || recordSaved) {
+        return;
+    }
+
+    const name = document.getElementById("player-name").value.trim();
+
+    if (name === "") {
+        return;
+    }
+
+    let records = getRecords();
+
+    records.push({
+        name: name,
+        score: score,
+        date: new Date().toLocaleDateString("ru-RU")
+    });
+
+    records.sort((a, b) => b.score - a.score);
+    records = records.slice(0, 10);
+
+    localStorage.setItem("records2048", JSON.stringify(records));
+
+    recordSaved = true;
+    document.getElementById("record-form").hidden = true;
+    document.getElementById("message").textContent = "ваш рекорд сохранен";
+
+    saveGame();
+}
+
+function showLeaderboard() {
+    const records = getRecords();
+    const tbody = document.getElementById("records");
+
+    tbody.innerHTML = "";
+
+    for (let record of records) {
+        const row = document.createElement("tr");
+
+        for (let value of [record.name, record.score, record.date]) {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        }
+
+        tbody.appendChild(row);
+    }
+
+    document.getElementById("game-over").hidden = true;
+    document.getElementById("leaderboard").hidden = false;
+    document.getElementById("controls").hidden = true;
+}
+
+function closeLeaderboard() {
+    document.getElementById("leaderboard").hidden = true;
+
+    if (gameOver) {
+        endGame();
+    } else {
+        document.getElementById("controls").hidden = false;
+    }
+}
+
 document.addEventListener("keydown", function (event) {
+    if (gameOver || !document.getElementById("leaderboard").hidden) {
+        return;
+    }
+
     if (event.key === "ArrowLeft") {
         event.preventDefault();
         makeMove("left");
@@ -297,5 +386,8 @@ for (let button of controlButtons) {
 document.getElementById("restart").addEventListener("click", startGame);
 document.getElementById("play-again").addEventListener("click", startGame);
 document.getElementById("undo").addEventListener("click", undoMove);
+document.getElementById("record-form").addEventListener("submit", saveRecord);
+document.getElementById("show-leaderboard").addEventListener("click", showLeaderboard);
+document.getElementById("close-leaderboard").addEventListener("click", closeLeaderboard);
 
 loadGame();
