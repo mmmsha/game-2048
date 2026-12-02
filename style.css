@@ -172,3 +172,13 @@ th {
         padding: 6px;
     }
 }
+
+.tile {
+    background-color: #cdc1b4;
+    border-radius: 5px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 32px;
+    font-weight: bold;
+}
