@@ -191,3 +191,94 @@ button:disabled {
     opacity: 0.5;
     cursor: default;
 }
+
+.tile-2 {
+    background-color: #eee4da;
+}
+
+.tile-4 {
+    background-color: #ede0c8;
+}
+
+.tile-8 {
+    background-color: #f2b179;
+    color: white;
+}
+
+.tile-16 {
+    background-color: #f59563;
+    color: white;
+}
+
+.tile-32 {
+    background-color: #f67c5f;
+    color: white;
+}
+
+.tile-64 {
+    background-color: #f65e3b;
+    color: white;
+}
+
+.tile-128 {
+    background-color: #edcf72;
+    color: white;
+}
+
+.tile-256 {
+    background-color: #edcc61;
+    color: white;
+}
+
+.tile-512 {
+    background-color: #edc850;
+    color: white;
+}
+
+.tile-1024 {
+    background-color: #edc53f;
+    color: white;
+    font-size: 24px;
+}
+
+.tile-2048 {
+    background-color: #edc22e;
+    color: white;
+    font-size: 24px;
+}
+
+.tile-4096 {
+    background-color: #a85587;
+    color: white;
+    font-size: 24px;
+}
+
+.tile-8192 {
+    background-color: #8056a3;
+    color: white;
+    font-size: 24px;
+}
+
+.tile-16384 {
+    background-color: #536cb0;
+    color: white;
+    font-size: 18px;
+}
+
+.tile-32768 {
+    background-color: #398b9c;
+    color: white;
+    font-size: 18px;
+}
+
+.tile-65536 {
+    background-color: #39866b;
+    color: white;
+    font-size: 18px;
+}
+
+.tile-131072 {
+    background-color: #3c3a32;
+    color: white;
+    font-size: 16px;
+}

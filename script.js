@@ -30,6 +30,7 @@ function renderGrid() {
 
             if (grid[i][j] !== 0) {
                 tile.textContent = grid[i][j];
+                tile.className += " tile-" + grid[i][j];
             }
 
             board.appendChild(tile);
