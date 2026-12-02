@@ -134,6 +134,26 @@ function updateScore() {
     document.getElementById("score").textContent = score;
 }
 
+function startGame() {
+    score = 0;
+    gameOver = false;
+
+    createGrid();
+    addRandomTiles(Math.floor(Math.random() * 3) + 1);
+
+    document.getElementById("game-over").hidden = true;
+    document.getElementById("leaderboard").hidden = true;
+    document.getElementById("controls").hidden = false;
+    document.getElementById("undo").disabled = true;
+
+    document.getElementById("record-form").reset();
+    document.getElementById("record-form").hidden = false;
+    document.getElementById("message").textContent = "Игра окончена";
+
+    updateScore();
+    renderGrid();
+}
+
 function checkGameOver() {
     for (let i = 0; i < size; i++) {
         for (let j = 0; j < size; j++) {
@@ -204,6 +224,7 @@ for (let button of controlButtons) {
     });
 }
 
-createGrid();
-addRandomTiles(Math.floor(Math.random() * 3) + 1);
-renderGrid();
+document.getElementById("restart").addEventListener("click", startGame);
+document.getElementById("play-again").addEventListener("click", startGame);
+
+startGame();
