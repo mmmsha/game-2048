@@ -4,6 +4,8 @@ const size = 4;
 let grid = [];
 let score = 0;
 let gameOver = false;
+let previousGrid = null;
+let previousScore = 0;
 
 function createGrid() {
     grid = [];
@@ -137,6 +139,8 @@ function updateScore() {
 function startGame() {
     score = 0;
     gameOver = false;
+    previousGrid = null;
+    previousScore = 0;
 
     createGrid();
     addRandomTiles(Math.floor(Math.random() * 3) + 1);
@@ -186,11 +190,18 @@ function makeMove(direction) {
         return;
     }
 
+    const oldGrid = grid.map(row => row.slice());
     const result = move(direction);
 
     if (result.changed) {
+        previousGrid = oldGrid;
+        previousScore = score;
+
         score += result.points;
         addRandomTiles(Math.floor(Math.random() * 2) + 1);
+
+        document.getElementById("undo").disabled = false;
+
         updateScore();
         renderGrid();
     }
@@ -198,6 +209,23 @@ function makeMove(direction) {
     if (checkGameOver()) {
         endGame();
     }
+}
+
+function undoMove() {
+    if (gameOver || previousGrid === null) {
+        return;
+    }
+
+    grid = previousGrid;
+    score = previousScore;
+
+    previousGrid = null;
+    previousScore = 0;
+
+    document.getElementById("undo").disabled = true;
+
+    updateScore();
+    renderGrid();
 }
 
 document.addEventListener("keydown", function (event) {
@@ -226,5 +254,6 @@ for (let button of controlButtons) {
 
 document.getElementById("restart").addEventListener("click", startGame);
 document.getElementById("play-again").addEventListener("click", startGame);
+document.getElementById("undo").addEventListener("click", undoMove);
 
 startGame();
