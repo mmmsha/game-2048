@@ -1,0 +1,131 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background-color: #faf8ef;
+    color: #776e65;
+    font-family: Arial, sans-serif;
+}
+
+main {
+    width: 420px;
+    margin: 40px auto;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+h1 {
+    font-size: 64px;
+    margin: 0;
+}
+
+.score {
+    background-color: #bbada0;
+    color: white;
+    padding: 15px 20px;
+    border-radius: 6px;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+button {
+    background-color: #8f7a66;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 12px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #776e65;
+}
+
+.actions button {
+    flex: 1;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: 10px;
+    width: 100%;
+    aspect-ratio: 1;
+    padding: 10px;
+    background-color: #bbada0;
+    border-radius: 8px;
+}
+
+.controls {
+    display: none;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.controls button {
+    width: 60px;
+    height: 45px;
+    font-size: 22px;
+}
+
+#game-over,
+#leaderboard {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 400px;
+    padding: 20px;
+    background-color: #faf8ef;
+    border-radius: 8px;
+    box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.4);
+    text-align: center;
+}
+
+#record-form {
+    margin-bottom: 15px;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 10px;
+    border: 1px solid #bbada0;
+    border-radius: 5px;
+    font-size: 16px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 15px;
+}
+
+th,
+td {
+    padding: 10px;
+    border-bottom: 1px solid #bbada0;
+}
+
+th {
+    background-color: #bbada0;
+    color: white;
+}
