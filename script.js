@@ -2,6 +2,7 @@
 const board = document.getElementById("board");
 const size = 4;
 let grid = [];
+let score = 0;
 
 function createGrid() {
     grid = [];
@@ -126,6 +127,21 @@ function move(direction) {
     }
 
     return { changed, points };
+}
+
+function updateScore() {
+    document.getElementById("score").textContent = score;
+}
+
+function makeMove(direction) {
+    const result = move(direction);
+
+    if (result.changed) {
+        score += result.points;
+        addRandomTiles(Math.floor(Math.random() * 2) + 1);
+        updateScore();
+        renderGrid();
+    }
 }
 
 createGrid();
