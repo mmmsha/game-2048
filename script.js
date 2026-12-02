@@ -3,6 +3,7 @@ const board = document.getElementById("board");
 const size = 4;
 let grid = [];
 let score = 0;
+let gameOver = false;
 
 function createGrid() {
     grid = [];
@@ -133,7 +134,38 @@ function updateScore() {
     document.getElementById("score").textContent = score;
 }
 
+function checkGameOver() {
+    for (let i = 0; i < size; i++) {
+        for (let j = 0; j < size; j++) {
+            if (grid[i][j] === 0) {
+                return false;
+            }
+
+            if (j < size - 1 && grid[i][j] === grid[i][j + 1]) {
+                return false;
+            }
+
+            if (i < size - 1 && grid[i][j] === grid[i + 1][j]) {
+                return false;
+            }
+        }
+    }
+
+    return true;
+}
+
+function endGame() {
+    gameOver = true;
+    document.getElementById("game-over").hidden = false;
+    document.getElementById("controls").hidden = true;
+    document.getElementById("undo").disabled = true;
+}
+
 function makeMove(direction) {
+    if (gameOver) {
+        return;
+    }
+
     const result = move(direction);
 
     if (result.changed) {
@@ -141,6 +173,10 @@ function makeMove(direction) {
         addRandomTiles(Math.floor(Math.random() * 2) + 1);
         updateScore();
         renderGrid();
+    }
+
+    if (checkGameOver()) {
+        endGame();
     }
 }
 

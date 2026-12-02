@@ -182,3 +182,12 @@ th {
     font-size: 32px;
     font-weight: bold;
 }
+
+.controls[hidden] {
+    display: none;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
